@@ -28,12 +28,12 @@ Health check (issue hours 2026-11-01 18Z to 11-23 01Z, 512 hours):
 
 Shipped (all CI green on the branch before `main` was fast-forwarded):
 
-- `dbb09ad` **hotfix**: a baseline horizon with no visible input no longer costs the champion its
+- `f1186af` **hotfix**: a baseline horizon with no visible input no longer costs the champion its
   hour (cause of the 11-03 incident below).
-- `88ea0c6`, `e2fc654`: catch-up and RealtimeTotals lookback 6 h to 24 h.
-- `a38a9c4`: Adequacy3 read newest first, versions the prune would delete are no longer fetched,
+- `4447aa5`, `b07224b`: catch-up and RealtimeTotals lookback 6 h to 24 h.
+- `0fb2df8`: Adequacy3 read newest first, versions the prune would delete are no longer fetched,
   60 files a run (was 20).
-- `c09835e`, `735bb0f`: `gridcast repair ieso-rows` and the manual `repair.yml` workflow.
+- `2f1e843`, `293254f`: `gridcast repair ieso-rows` and the manual `repair.yml` workflow.
 - **Data repair**: `repair.yml` run 45100324658 (02:27Z, after dry runs 45099307708 and
   45100248067) rewrote the `ieso_adequacy` rows of 125 issue hours of the backlog days (1,578
   rows changed, 144 added) with the snapshot IESO had published when each live row was written. IESO
@@ -71,7 +71,7 @@ rows and rebuilds `score_daily`.
   `actuals_stale`). Recovery was automatic at 11-04 13:22Z.
 - Issue hours 11-03 06Z to 11-04 12Z have no rows for any model and stay that way (champion rows
   are never back-dated).
-- No manual action was taken at the time. The fix shipped on 2026-11-23 (`dbb09ad`).
+- No manual action was taken at the time. The fix shipped on 2026-11-23 (`f1186af`).
 
 ## 2026-11-02 · Core live
 

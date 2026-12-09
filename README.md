@@ -9,8 +9,9 @@ before the hour; hours in the shaded area have no final actual yet.</sub>
 Every hour GridCast forecasts Ontario's electricity demand (IESO **Ontario Demand**, MW) for the
 next 24 hours, with an 80 % interval. The model is LightGBM, built from scratch. Each forecast is
 scored the next day against the final IESO actuals, next to IESO's own forecast and three naive
-baselines. Everything runs unattended on free infrastructure: GitHub Actions cron, Neon Postgres,
-Cloudflare R2 and DagsHub MLflow.
+baselines. It runs unattended on free infrastructure (GitHub Actions cron, Neon Postgres,
+Cloudflare R2 and DagsHub MLflow); every manual intervention is logged in
+[`docs/OPS_LOG.md`](docs/OPS_LOG.md).
 
 ## Live
 
@@ -28,13 +29,22 @@ All three endpoints are read from JSON files that the jobs publish to R2
 
 ## How good is it?
 
-**Live** scoring started on 2026-10-24. On that date only 3 forecast hours had final actuals,
-which is too few to quote a MAPE. The daily job writes the live table to
-`latest/scoreboard.json` every day: 7- and 30-day windows, with every model scored on the same
-hours. It will replace the backtest table below once it covers 7 days. Live numbers are the
-ones that count.
+**Live**, scored every day against the final IESO actuals
+(as of 2026-12-08; current values at [`/v1/scoreboard`](https://gridcast.hamzaziouine-23.workers.dev/v1/scoreboard)):
 
-**Backtest** (rolling origin, 12 monthly folds 2025-10 … 2026-09, 35,040 forecasts per model,
+| window | GridCast MAPE % | IESO's own forecast | same hour last week | same hour yesterday | persistence | GridCast 80 % interval coverage | scored forecasts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| last 7 days | **2.26** | 1.49 | 2.98 | 4.57 | 9.69 | 0.86 | 4,032 |
+| last 30 days | **2.72** | 1.77 | 5.06 | 5.34 | 9.37 | 0.80 | 17,280 |
+| since launch (2026-10-23) | **2.66** | 1.72 | 4.42 | 5.15 | 9.33 | 0.81 | 25,188 |
+
+A scored forecast is one (target hour, horizon) pair. The 7- and 30-day windows score every
+model on the same pairs; since launch, the other columns cover up to 25,356 pairs. GridCast beats
+the three naive baselines over 30 days and since launch, and its 80 % interval covers about 80 %
+of actuals. IESO's own forecast is still about 1 point better: it has data GridCast does not (see
+caveats). Live error (2.66 %) is close to the backtest (2.61 %).
+
+**Backtest (before launch)** (rolling origin, 12 monthly folds 2025-10 … 2026-09, 35,040 forecasts per model,
 computed 2026-10-23; [DATA_NOTES §15](docs/DATA_NOTES.md)):
 
 | model | MAPE % | peak-hour MAPE % | 80 % interval coverage |

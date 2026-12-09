@@ -219,10 +219,10 @@ The constant only matters if Contradiction 1 is resolved in favour of option (a)
 Paste the p50/p90 of `lag_vs_target_min` for 12-interval files, plus the list of 404 or partial
 hours, here:
 
-- Observation window: _TODO_
-- p50 / p90 / max `lag_vs_target_min` (complete files): _TODO_
-- Missing / partial hours and whether they were back-filled: _TODO_
-- Final `REALTIME_LAG_H`: _TODO (provisional 1)_
+- Observation window: not measured
+- p50 / p90 / max `lag_vs_target_min` (complete files): not measured
+- Missing / partial hours and whether they were back-filled: not measured
+- Final `REALTIME_LAG_H`: not measured (provisional 1)
 
 ---
 
@@ -540,9 +540,9 @@ The live slack `fetched_at − modelled available_at` must be ≥ 0. Record it h
 ## 7. Not checked in this pass
 
 - **Live Neon CU-hour quota** (P0.5 item). It needs the Neon console after account setup (§9.0).
-  _TODO: record the value shown on the project's Usage page._
+  Not measured.
 - `RealtimeDemandZonal` (not used by Core; §3.9b of the plan).
-- RealtimeTotals cadence over a full day (§1.4 TODO).
+- RealtimeTotals cadence over a full day (§1.4, not measured).
 
 ---
 
@@ -1547,7 +1547,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   claim**: with the versions IESO had published in time, IESO's day-ahead MAPE on those days was
   about 1.55 %. The chart is rebuilt daily over the last 7 days, and its window has had fresh IESO
   rows since 11-09. On 11-22 it showed GridCast 1.79 % vs IESO 1.77 % day-ahead (151 hours).
-- Fix (`a38a9c4`): pending versions are read newest first (each delivery date's newest, then
+- Fix (`0fb2df8`): pending versions are read newest first (each delivery date's newest, then
   each date's second newest, and so on); versions below a date's retention floor are not fetched
   at all (a stored version created before `(D - 2) 00:00 EST` means every older one would be
   pruned right after reading; about 63 of the ~118 versions per delivery date were read only to
@@ -1555,7 +1555,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   on the live ledger: `_vN` order equals `CreatedAt` order in all 3,728 files, and files are
   listed within a minute of `CreatedAt` (smallest `fetched_at - created_at` 0.4 min, median
   25 min = run cadence), so `created_at <= cutoff` is a fair as-of rule for IESO.
-- Repair of the stored rows: `gridcast repair ieso-rows` (`c09835e`, run from `repair.yml`)
+- Repair of the stored rows: `gridcast repair ieso-rows` (`2f1e843`, run from `repair.yml`)
   recomputes each past IESO row with the hourly job's own rule from the snapshots now stored and
   upserts the hours that differ. Only hours that already had an IESO run row are touched; champion
   rows are never touched. Result in §21.8.
@@ -1573,7 +1573,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   times.
 - Recovery was automatic at 11-04 13:22Z once actuals arrived. Issue hours 11-03 06Z to 11-04 12Z
   have no rows for any model (an honest, visible gap; champion rows are never back-dated).
-- Fix (`dbb09ad`): baseline horizons with no visible input are dropped (`baselines_missing`, a
+- Fix (`f1186af`): baseline horizons with no visible input are dropped (`baselines_missing`, a
   public note in the hourly run); the champion and the other rows are written as usual.
 - Other failures in the window, all recovered by the next slot: a setup-uv download HTTP 504
   (run 42469720133, 11-08 10:02Z) and three GitHub-side runs that never started a job (11-09
@@ -1582,7 +1582,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
 ### 21.4 Catch-up and RealtimeTotals lookback: 6 to 24 hours
 
 With GitHub cron alone, run gaps reached 7 h, one hour short of losing hours for good.
-`CATCHUP_HOURS` and `REALTIME_LOOKBACK_H` are now 24 (`88ea0c6`); the CLI default follows
+`CATCHUP_HOURS` and `REALTIME_LOOKBACK_H` are now 24 (`4447aa5`); the CLI default follows
 `hourly.CATCHUP_HOURS`. Worst case after a one-day outage: 23 catch-up predictions in one run,
 inside the 12 min job timeout. No cron change (Neon free compute is the binding cost).
 
@@ -1629,7 +1629,7 @@ band, so nothing was changed.
 - First dry run (`repair.yml` run 45099307708) used the bare cutoff rule and wanted to change 577
   of 680 issue hours. Reason: the hourly job writes the IESO row at about :02, while IESO reissues
   at about :25, still before the :30 cutoff. Rewriting with the bare cutoff would have handed IESO
-  a version published after GridCast's own forecast, for almost every hour. `735bb0f` caps the
+  a version published after GridCast's own forecast, for almost every hour. `293254f` caps the
   repair at the moment the live row was written (`prediction_runs.created_at`) and leaves the
   run row untouched, so only versions the ingest had not read yet are corrected.
 - Second dry run (run 45100248067), then the applied run **45100324658** (2026-11-23 02:27Z,
