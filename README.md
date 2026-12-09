@@ -1,5 +1,11 @@
 # GridCast
 
+[![ci](https://github.com/hamzaziouine/gridcast/actions/workflows/ci.yml/badge.svg)](https://github.com/hamzaziouine/gridcast/actions/workflows/ci.yml)
+[![hourly](https://github.com/hamzaziouine/gridcast/actions/workflows/hourly.yml/badge.svg)](https://github.com/hamzaziouine/gridcast/actions/workflows/hourly.yml)
+[![daily](https://github.com/hamzaziouine/gridcast/actions/workflows/daily.yml/badge.svg)](https://github.com/hamzaziouine/gridcast/actions/workflows/daily.yml)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
 [![GridCast day-ahead forecast vs actual, last 7 days](https://raw.githubusercontent.com/hamzaziouine/gridcast/status/chart_7d.svg)](https://github.com/hamzaziouine/gridcast/tree/status)
 
 <sub>Rebuilt by the daily job at 13:20Z and 18:20Z from the live tables
@@ -43,6 +49,8 @@ model on the same pairs; since launch, the other columns cover up to 25,356 pair
 the three naive baselines over 30 days and since launch, and its 80 % interval covers about 80 %
 of actuals. IESO's own forecast is still about 1 point better: it has data GridCast does not (see
 caveats). Live error (2.66 %) is close to the backtest (2.61 %).
+
+![GridCast architecture: IESO and Open-Meteo feed the hourly, daily and weekly GitHub Actions jobs, started by a Cloudflare cron with GitHub cron as fallback; the jobs write to Neon Postgres, DagsHub MLflow, R2 and the status branch, and a Cloudflare Worker serves the R2 files](docs/architecture.svg)
 
 **Backtest (before launch)** (rolling origin, 12 monthly folds 2025-10 … 2026-09, 35,040 forecasts per model,
 computed 2026-10-23; [DATA_NOTES §15](docs/DATA_NOTES.md)):

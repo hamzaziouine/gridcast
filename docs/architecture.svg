@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>GridCast architecture: sources, schedulers, GitHub Actions jobs, state and serving</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="460" fill="#ffffff"/>
+
+  <g font-size="13" font-weight="600" fill="#57606a">
+    <text x="20" y="50">SOURCES</text>
+    <text x="300" y="245">SCHEDULERS</text>
+    <text x="900" y="50">STATE &amp; SERVING</text>
+  </g>
+
+  <!-- Sources -->
+  <g fill="#f6f8fa" stroke="#d0d7de">
+    <rect x="20" y="70" width="230" height="70" rx="8"/>
+    <rect x="20" y="160" width="230" height="70" rx="8"/>
+  </g>
+  <g font-size="12" fill="#1f2328">
+    <text x="32" y="92" font-size="14" font-weight="600">IESO reports-public</text>
+    <text x="32" y="111">Ontario Demand actuals</text>
+    <text x="32" y="128">IESO's own forecast (Adequacy3)</text>
+    <text x="32" y="182" font-size="14" font-weight="600">Open-Meteo</text>
+    <text x="32" y="201">weather forecasts</text>
+  </g>
+
+  <!-- Schedulers -->
+  <g fill="#fff8c5" stroke="#d4a72c">
+    <rect x="300" y="260" width="230" height="60" rx="8"/>
+    <rect x="300" y="335" width="230" height="55" rx="8"/>
+  </g>
+  <g font-size="12" fill="#1f2328">
+    <text x="312" y="283" font-size="14" font-weight="600">Cloudflare Worker cron</text>
+    <text x="312" y="302">primary scheduler</text>
+    <text x="312" y="357" font-size="14" font-weight="600">GitHub cron</text>
+    <text x="312" y="375">fallback</text>
+  </g>
+
+  <!-- Jobs -->
+  <rect x="580" y="30" width="270" height="370" rx="10" fill="#ddf4ff" stroke="#54aeff"/>
+  <text x="595" y="54" font-size="13" font-weight="600" fill="#0969da">GITHUB ACTIONS (gridcast run …)</text>
+  <g fill="#ffffff" stroke="#54aeff">
+    <rect x="595" y="70" width="240" height="80" rx="8"/>
+    <rect x="595" y="165" width="240" height="80" rx="8"/>
+    <rect x="595" y="260" width="240" height="125" rx="8"/>
+  </g>
+  <g font-size="12" fill="#1f2328">
+    <text x="607" y="92" font-size="14" font-weight="600">hourly.yml</text>
+    <text x="607" y="111">24 forecasts, p10 / p50 / p90</text>
+    <text x="607" y="128">+ baselines and IESO's forecast</text>
+    <text x="607" y="187" font-size="14" font-weight="600">daily.yml (13:20Z, 18:20Z)</text>
+    <text x="607" y="206">scoring vs final actuals</text>
+    <text x="607" y="223">drift checks (PSI)</text>
+    <text x="607" y="282" font-size="14" font-weight="600">retrain.yml (weekly)</text>
+    <text x="607" y="301">train a candidate</text>
+    <text x="607" y="318">backtest gate (≥ 2 % better)</text>
+    <text x="607" y="335">≥ 14 days in shadow,</text>
+    <text x="607" y="352">then it can be promoted</text>
+  </g>
+
+  <!-- State & serving -->
+  <g fill="#dafbe1" stroke="#4ac26b">
+    <rect x="900" y="65" width="280" height="56" rx="8"/>
+    <rect x="900" y="133" width="280" height="56" rx="8"/>
+    <rect x="900" y="201" width="280" height="56" rx="8"/>
+    <rect x="900" y="269" width="280" height="56" rx="8"/>
+    <rect x="900" y="337" width="280" height="56" rx="8"/>
+  </g>
+  <g font-size="12" fill="#1f2328">
+    <text x="912" y="88" font-size="14" font-weight="600">Neon Postgres</text>
+    <text x="912" y="107">history, predictions, scores</text>
+    <text x="912" y="156" font-size="14" font-weight="600">DagsHub MLflow</text>
+    <text x="912" y="175">runs, registry events</text>
+    <text x="912" y="224" font-size="14" font-weight="600">Cloudflare R2</text>
+    <text x="912" y="243">latest/*.json (public), models/ (private)</text>
+    <text x="912" y="292" font-size="14" font-weight="600">Cloudflare Worker API (read-only)</text>
+    <text x="912" y="311">/v1/forecast/latest · /v1/scoreboard · /health</text>
+    <text x="912" y="360" font-size="14" font-weight="600">status branch</text>
+    <text x="912" y="379">7-day chart, metrics.json</text>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <line x1="250" y1="105" x2="578" y2="105"/>
+    <line x1="250" y1="195" x2="578" y2="195"/>
+    <line x1="530" y1="290" x2="578" y2="290" stroke-dasharray="5 4"/>
+    <line x1="530" y1="362" x2="578" y2="362" stroke-dasharray="5 4"/>
+    <line x1="850" y1="93" x2="898" y2="93"/>
+    <line x1="850" y1="161" x2="898" y2="161"/>
+    <line x1="850" y1="229" x2="898" y2="229"/>
+    <line x1="850" y1="365" x2="898" y2="365"/>
+    <line x1="1040" y1="257" x2="1040" y2="267"/>
+  </g>
+  <g font-size="11" fill="#57606a">
+    <text x="533" y="283" font-size="10">dispatch</text>
+  </g>
+
+  <text x="20" y="440" font-size="12" fill="#57606a">CI on every push to main: ruff, mypy, pytest on Postgres, fresh-clone check · 15 ADRs in docs/adr · free tiers only</text>
+</svg>
