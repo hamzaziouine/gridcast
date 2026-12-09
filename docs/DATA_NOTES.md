@@ -719,7 +719,7 @@ versions (~65 issued over the previous month) and collects ~50 more on D−1/D, 
 stores ~120 versions × 24 rows per delivery date: ≈ 1.05 M rows ≈ **220 MB per year**. That is not
 in the §4.4 budget. A version created before D−2 00:00 EST is never the latest snapshot at any
 issue time whose 24 targets touch D, except the single newest one of them; storing only those
-(plus the newest older one) roughly halves this. Decision left to C10/the orchestrator.
+(plus the newest older one) roughly halves this. Decision left to C10/the build plan.
 
 ---
 
@@ -1098,7 +1098,7 @@ later than `issue_time + 30 min`. C10 stores these snapshots in the bucket.
   skipped (the feature builder falls back up to 5 h for L0); an Adequacy3 listing/download error
   marks only the `ieso_adequacy` sub-row `failed`; a newest Adequacy3 snapshot older than 6 h is
   a note (`adequacy_stale`), not a failure. **Deviation from plan §6.1 step 8b**, which fails
-  the run on stale Adequacy3: the orchestrator's rule (IESO outages degrade, never fail) wins.
+  the run on stale Adequacy3: the build plan's rule (IESO outages degrade, never fail) wins.
 - The run is `failed` (exit 1, Healthchecks `/fail`) only when the issue hour lacks its 24
   champion rows (no qualifying weather, model or database error) or publishing failed.
 - Re-running the same issue hour is `skipped` (dedupe on `pipeline_runs`); champion rows are
@@ -1110,12 +1110,12 @@ later than `issue_time + 30 min`. C10 stores these snapshots in the bucket.
 
 | Plan | Built | Why |
 |---|---|---|
-| publish `api/v1/forecast/latest.json`, `api/v1/health.json`, … | `latest/forecast.json`, `latest/meta.json` (+ `latest/scoreboard.json` daily), schema in `jobs/publish.py` | orchestrator's Day-4 brief; the Worker maps them to `/v1/*` |
-| `HC_HOURLY_URL` / `HC_DAILY_URL` | `HEALTHCHECKS_HOURLY_URL` / `HEALTHCHECKS_DAILY_URL`, optional | orchestrator's Day-4 brief; `.env.example` updated |
+| publish `api/v1/forecast/latest.json`, `api/v1/health.json`, … | `latest/forecast.json`, `latest/meta.json` (+ `latest/scoreboard.json` daily), schema in `jobs/publish.py` | Day-4 plan; the Worker maps them to `/v1/*` |
+| `HC_HOURLY_URL` / `HC_DAILY_URL` | `HEALTHCHECKS_HOURLY_URL` / `HEALTHCHECKS_DAILY_URL`, optional | Day-4 plan; `.env.example` updated |
 | step 8 quick score each hour | none; scoring is daily only | §3.0 decision 1 (no provisional actuals) |
 | step 9b deep `/health` probe + `HC_API_URL` | not built | the Worker host has no DB; UptimeRobot on `/health` is the external probe (C16) |
 | champion cached in the Actions cache by sha256 | in-process cache only (one download per run) | the artifact is small; R2 egress is free |
-| `jobs hourly` | `run hourly` | orchestrator's Day-4 brief |
+| `jobs hourly` | `run hourly` | Day-4 plan |
 
 ### 17.5 First real runs (Neon + R2, local `.env`, 2026-10-24)
 
@@ -1197,7 +1197,7 @@ Parquet.
 
 | Plan | Built | Why |
 |---|---|---|
-| `jobs daily`; `HC_DAILY_URL` | `run daily`; `HEALTHCHECKS_DAILY_URL` (optional) | orchestrator's Day-4 brief |
+| `jobs daily`; `HC_DAILY_URL` | `run daily`; `HEALTHCHECKS_DAILY_URL` (optional) | Day-4 plan |
 | status-branch `scoreboard.json` + `metrics.json` + SVG | `latest/scoreboard.json` in the public bucket | Worker host reads the bucket; status branch is C15 |
 | 6b: fail when `score_daily` has no row for yesterday | built Day 5, armed only after ≥ 1 full live day (§19.3) | with < 1 day of live forecasts it would fail every run |
 | `gridcast intervals recalibrate` (step 3b) | built Day 5 inside the daily job (§19.3); acts from ≥ 14 live days (earliest ≈ 2026-11-08) | |
