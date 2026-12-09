@@ -1370,7 +1370,7 @@ the repo.
   start with no queueing, and take **34 s median, 74 s max**. GitHub's own `schedule:` started 3
   of ~25 slots in that window (:09, :17, :47 past the hour). Healthchecks settings derived from
   this: §20.3.
-- **Regression and rollback (2026-10-25).** After the Workers Builds deploy of `a58f7f9` (pushed
+- **Regression and rollback (2026-10-25).** After the Workers Builds deploy of `a229997` (pushed
   06:29Z: 4 triggers incl. `0 3 * * SUN` / `0 6 * * MON`, dispatch body with `inputs`), the Worker
   dispatched nothing: no run for the 07:02, 07:22 or 08:02 slots (later pushes at 06:48, 06:57
   and 07:12Z also redeployed it; 08:02 was 50 min after the last one, past the documented ≤ 15
@@ -1379,9 +1379,9 @@ the repo.
   api` at 07:13Z created run 40171966968 (`run_kind='scheduled'` in `pipeline_runs` and
   `prediction_runs`; issue hour 07:00Z is therefore labelled scheduled although it was started
   by hand). Issue hour 08:00Z was dispatched by hand as `manual` (run 40175308604). The Worker
-  files were restored to `2a75998` (2 triggers, body `{ref: main}`) at ~08:10Z; whether
+  files were restored to `e7fb1df` (2 triggers, body `{ref: main}`) at ~08:10Z; whether
   dispatching resumes is in §20.5. **Owner check:** Cloudflare dashboard → Workers → gridcast →
-  Deployments (did the build after `a58f7f9` fail at the trigger step?) and Settings →
+  Deployments (did the build after `a229997` fail at the trigger step?) and Settings →
   Triggers (which crons are live; the account's 5-trigger limit counts every Worker).
 
 ### 20.2 C15 status branch, `chart_7d.svg`, `config/urls.toml`, fresh clone (ADR-0015)
@@ -1398,7 +1398,7 @@ the repo.
   first champion day-ahead target is 2026-10-25 01:00Z; its actual lands with the 10-26 07:30 EST
   PUB_Demand file), so the chart shows 7 days of actuals and the first ~29 h of forecasts.
 - Fresh clone (`scripts/fresh_clone_check.sh`, empty `UV_CACHE_DIR` and
-  `UV_PYTHON_INSTALL_DIR`, no `.env`, Windows 11 laptop, 2026-10-25 ~06:35Z, commit `a58f7f9`):
+  `UV_PYTHON_INSTALL_DIR`, no `.env`, Windows 11 laptop, 2026-10-25 ~06:35Z, commit `a229997`):
   clone 2 s → `uv sync --locked` done at 172 s → `gridcast version` → `pytest` 209 passed in
   239 s → **419 s total** (limit 900 s). CI runs the same script on every push to `main`
   (`fresh-clone` job, ubuntu, setup-uv cache off).
@@ -1455,7 +1455,7 @@ Secret renames for consistency with the `HEALTHCHECKS_*` names chosen on Day 4: 
 `HEALTHCHECKS_PRUNE_URL`, `HC_GATE_URL` → `HEALTHCHECKS_GATE_URL` (`.env.example`); all optional,
 unset = no heartbeat.
 
-CI's `fresh-clone` job on the C15 commit (`2a8d7f7`, ubuntu, empty uv cache): clone 0 s, `uv sync`
+CI's `fresh-clone` job on the C15 commit (`4b00eb3`, ubuntu, empty uv cache): clone 0 s, `uv sync`
 3 s, 217 tests in 109 s, **116 s total**.
 
 ### 20.4 C19 `gate.yml`: shadow promotion, wait, rejection, rollback (ADR-0016)
@@ -1496,7 +1496,7 @@ CI's `fresh-clone` job on the C15 commit (`2a8d7f7`, ubuntu, empty uv cache): cl
 Root cause and fix: §21.1. The text below is the state on 2026-10-25.
 
 
-- After the Worker restore (`7d7ff48`, pushed 08:10:28Z) the 08:22 slot (inside the ≤ 15 min
+- After the Worker restore (`0cd789e`, pushed 08:10:28Z) the 08:22 slot (inside the ≤ 15 min
   propagation window) and the **09:02 slot (52 min later) dispatched nothing either**. So the
   stop is not explained by the 4-trigger code alone: something on the Cloudflare side changed
   around the first redeploy (06:3xZ) and persists (candidates: the deploy failed and the triggers
@@ -1522,11 +1522,11 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
 ### 21.1 Cloudflare dispatch: root cause and fix (2026-11-01)
 
 - Root cause of §20.5: `GH_DISPATCH_TOKEN` had been added in the Cloudflare dashboard as a
-  plain-text variable. The first `wrangler deploy` after that (`a58f7f9`, 10-25 06:33Z) removed
+  plain-text variable. The first `wrangler deploy` after that (`a229997`, 10-25 06:33Z) removed
   it, because wrangler replaces dashboard text variables unless `keep_vars` is set. From then on
-  `dispatch()` returned `no-token` silently. `1333d2b` made the outcome visible in `/health`
+  `dispatch()` returned `no-token` silently. `bbeeaef` made the outcome visible in `/health`
   (`dispatcher.status`), which showed `no-token` on 11-01 16:22Z.
-- Fix: `aa20c8f` (`"keep_vars": true` in `wrangler.jsonc`; dispatch body
+- Fix: `8d81f8c` (`"keep_vars": true` in `wrangler.jsonc`; dispatch body
   `inputs: {scheduler: "cloudflare"}` so dispatched runs are `run_kind = 'scheduled'`), and a new
   fine-grained PAT (repository gridcast only, Actions read and write) stored as a Worker
   **Secret**. Verified 11-01 18:02:40Z: `dispatcher.status = "dispatched"`, run 41334535515
@@ -1547,7 +1547,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   claim**: with the versions IESO had published in time, IESO's day-ahead MAPE on those days was
   about 1.55 %. The chart is rebuilt daily over the last 7 days, and its window has had fresh IESO
   rows since 11-09. On 11-22 it showed GridCast 1.79 % vs IESO 1.77 % day-ahead (151 hours).
-- Fix (`0fb2df8`): pending versions are read newest first (each delivery date's newest, then
+- Fix (`820f2da`): pending versions are read newest first (each delivery date's newest, then
   each date's second newest, and so on); versions below a date's retention floor are not fetched
   at all (a stored version created before `(D - 2) 00:00 EST` means every older one would be
   pruned right after reading; about 63 of the ~118 versions per delivery date were read only to
@@ -1555,7 +1555,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   on the live ledger: `_vN` order equals `CreatedAt` order in all 3,728 files, and files are
   listed within a minute of `CreatedAt` (smallest `fetched_at - created_at` 0.4 min, median
   25 min = run cadence), so `created_at <= cutoff` is a fair as-of rule for IESO.
-- Repair of the stored rows: `gridcast repair ieso-rows` (`2f1e843`, run from `repair.yml`)
+- Repair of the stored rows: `gridcast repair ieso-rows` (`0099c24`, run from `repair.yml`)
   recomputes each past IESO row with the hourly job's own rule from the snapshots now stored and
   upserts the hours that differ. Only hours that already had an IESO run row are touched; champion
   rows are never touched. Result in §21.8.
@@ -1573,7 +1573,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
   times.
 - Recovery was automatic at 11-04 13:22Z once actuals arrived. Issue hours 11-03 06Z to 11-04 12Z
   have no rows for any model (an honest, visible gap; champion rows are never back-dated).
-- Fix (`f1186af`): baseline horizons with no visible input are dropped (`baselines_missing`, a
+- Fix (`4804821`): baseline horizons with no visible input are dropped (`baselines_missing`, a
   public note in the hourly run); the champion and the other rows are written as usual.
 - Other failures in the window, all recovered by the next slot: a setup-uv download HTTP 504
   (run 42469720133, 11-08 10:02Z) and three GitHub-side runs that never started a job (11-09
@@ -1582,7 +1582,7 @@ taken 2026-11-23 ~01:45Z. Window: issue hours 2026-11-01 18:00Z to 2026-11-23 01
 ### 21.4 Catch-up and RealtimeTotals lookback: 6 to 24 hours
 
 With GitHub cron alone, run gaps reached 7 h, one hour short of losing hours for good.
-`CATCHUP_HOURS` and `REALTIME_LOOKBACK_H` are now 24 (`4447aa5`); the CLI default follows
+`CATCHUP_HOURS` and `REALTIME_LOOKBACK_H` are now 24 (`3c45d56`); the CLI default follows
 `hourly.CATCHUP_HOURS`. Worst case after a one-day outage: 23 catch-up predictions in one run,
 inside the 12 min job timeout. No cron change (Neon free compute is the binding cost).
 
@@ -1629,7 +1629,7 @@ band, so nothing was changed.
 - First dry run (`repair.yml` run 45099307708) used the bare cutoff rule and wanted to change 577
   of 680 issue hours. Reason: the hourly job writes the IESO row at about :02, while IESO reissues
   at about :25, still before the :30 cutoff. Rewriting with the bare cutoff would have handed IESO
-  a version published after GridCast's own forecast, for almost every hour. `293254f` caps the
+  a version published after GridCast's own forecast, for almost every hour. `6508d4f` caps the
   repair at the moment the live row was written (`prediction_runs.created_at`) and leaves the
   run row untouched, so only versions the ingest had not read yet are corrected.
 - Second dry run (run 45100248067), then the applied run **45100324658** (2026-11-23 02:27Z,
