@@ -28,12 +28,12 @@ Health check (issue hours 2026-11-01 18Z to 11-23 01Z, 512 hours):
 
 Shipped (all CI green on the branch before `main` was fast-forwarded):
 
-- `4804821` **hotfix**: a baseline horizon with no visible input no longer costs the champion its
+- `f2532b4` **hotfix**: a baseline horizon with no visible input no longer costs the champion its
   hour (cause of the 11-03 incident below).
-- `3c45d56`, `d8b5286`: catch-up and RealtimeTotals lookback 6 h to 24 h.
-- `820f2da`: Adequacy3 read newest first, versions the prune would delete are no longer fetched,
+- `4448952`, `eb95dea`: catch-up and RealtimeTotals lookback 6 h to 24 h.
+- `6800d0f`: Adequacy3 read newest first, versions the prune would delete are no longer fetched,
   60 files a run (was 20).
-- `0099c24`, `6508d4f`: `gridcast repair ieso-rows` and the manual `repair.yml` workflow.
+- `e107f90`, `776342a`: `gridcast repair ieso-rows` and the manual `repair.yml` workflow.
 - **Data repair**: `repair.yml` run 45100324658 (02:27Z, after dry runs 45099307708 and
   45100248067) rewrote the `ieso_adequacy` rows of 125 issue hours of the backlog days (1,578
   rows changed, 144 added) with the snapshot IESO had published when each live row was written. IESO
@@ -71,7 +71,7 @@ rows and rebuilds `score_daily`.
   `actuals_stale`). Recovery was automatic at 11-04 13:22Z.
 - Issue hours 11-03 06Z to 11-04 12Z have no rows for any model and stay that way (champion rows
   are never back-dated).
-- No manual action was taken at the time. The fix shipped on 2026-11-23 (`4804821`).
+- No manual action was taken at the time. The fix shipped on 2026-11-23 (`f2532b4`).
 
 ## 2026-11-02 · Core live
 
@@ -90,5 +90,5 @@ rows and rebuilds `score_daily`.
 - From 10-25 06:22Z to 11-01 the Cloudflare cron dispatched nothing: the `GH_DISPATCH_TOKEN`
   dashboard text variable had been removed by the first `wrangler deploy` (DATA_NOTES §21.1).
   Hours were covered by GitHub cron (about 7 % of slots fired), manual dispatches and catch-up.
-- Fixed by `8d81f8c` (`keep_vars`, `scheduler: cloudflare` input) and a new fine-grained PAT
+- Fixed by `7bfa439` (`keep_vars`, `scheduler: cloudflare` input) and a new fine-grained PAT
   stored as a Worker Secret (**OWNER**, done 11-01). Verified 18:02:40Z (run 41334535515).

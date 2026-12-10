@@ -1,9 +1,9 @@
 # ADR-0014: Cloudflare Cron Triggers dispatch the GitHub jobs
 
 - Status: **Accepted**. The 2026-10-25 amendment below is **suspended on the Worker side**: after
-  its deploy (commit `a229997`) no Cloudflare dispatch arrived for the 07:02, 07:22 and 08:02
+  its deploy (commit `23def7e`) no Cloudflare dispatch arrived for the 07:02, 07:22 and 08:02
   slots (the last one 50 min after the last push, so not trigger propagation), and the Worker
-  files were restored to the two-trigger version of `e7fb1df` at ~08:10Z. Cause not yet known
+  files were restored to the two-trigger version of `2b6064c` at ~08:10Z. Cause not yet known
   (no dashboard access from the build session; see DATA_NOTES §20.1). Still in force from the
   amendment: the workflows' optional `scheduler` input and the retrain weekly-slot idempotency
   (useful with GitHub cron and manual runs). Re-add the weekly triggers only after the owner
